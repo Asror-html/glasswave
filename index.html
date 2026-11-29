@@ -3,46 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100d20">
+<meta name="theme-color" content="#0d0c18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Glasswave — плеер и эквалайзер</title>
+<link rel="icon" href="glasswave-icon.png">
+<link rel="apple-touch-icon" href="glasswave-icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="player.js" defer></script>
 </head>
 <body>
-<main>
-<header><a href="./" class="brand"><i aria-hidden="true">◈</i> Glasswave</a><label class="add" for="files">＋ Добавить треки</label><input id="files" type="file" accept="audio/*,.flac,.m4a,.aiff,.opus" multiple></header>
-<div class="layout">
-<section class="glass playback" aria-label="Плеер">
-<div class="cover" aria-hidden="true"><div class="orb"></div><canvas id="spectrum"></canvas></div>
-<div class="track"><h1 id="title">Glasswave Demo</h1><span id="source">Демо-трек</span></div>
-<input id="seek" class="line" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
-<div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
-<div class="transport">
-<button id="prev" aria-label="Предыдущий трек">⏮</button>
-<button id="play" class="play" aria-label="Воспроизвести">▶</button>
-<button id="next" aria-label="Следующий трек">⏭</button>
-<button id="repeat" class="repeat" aria-label="Режим повтора">↻ Выкл</button>
-</div>
-</section>
-<div class="right">
-<section class="glass equalizer">
-<div class="heading"><h2>Эквалайзер</h2><button id="bypass" aria-pressed="true">EQ вкл</button></div>
-<div class="presets" aria-label="Пресеты">
-<button data-preset="flat" aria-pressed="true">Ровный</button><button data-preset="deep" aria-pressed="false">Deep House</button><button data-preset="techno" aria-pressed="false">Techno</button><button data-preset="vocal" aria-pressed="false">Вокал</button>
-</div>
-<div id="bands" class="bands"></div>
-<div class="boost"><label for="gain">Усиление</label><output id="gain-value" for="gain">0 дБ</output><input id="gain" class="line" type="range" min="-12" max="12" step="0.5" value="0"></div>
-</section>
-<section class="glass playlist">
-<div class="heading"><h2>Плейлист</h2><span id="count"></span></div>
-<ul id="queue"></ul>
-</section>
-</div>
-</div>
-<p id="status" role="status"></p>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2.8L8 6l4.1 12 3.2-9 2 3H21"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.8a1.2 1.2 0 0 1 1.8-1l12 7.2a1.2 1.2 0 0 1 0 2l-12 7.2a1.2 1.2 0 0 1-1.8-1z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8.5 5.5v13m7-13v13"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" stroke="none" d="M19 5a1 1 0 0 0-1.58-.81L7 11.18a1 1 0 0 0 0 1.64l10.42 6.99A1 1 0 0 0 19 19z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" stroke="none" d="M5 5a1 1 0 0 1 1.58-.81L17 11.18a1 1 0 0 1 0 1.64L6.58 19.81A1 1 0 0 1 5 19z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4m4-4H7a4 4 0 0 0-4 4m4 10-4-4 4-4m-4 4h14a4 4 0 0 0 4-4"/></symbol>
+  <symbol id="i-eq" viewBox="0 0 24 24"><path d="M5 3v6m0 4v8m7-18v11m0 4v3m7-18v3m0 4v11M2 9h6m1 9h6m1-12h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+</svg>
+<main class="app">
+  <header class="header">
+    <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span>Glasswave</div>
+    <button class="add glass-button" type="button" data-add><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить треки</span></button>
+    <input id="files" type="file" accept="audio/*,.flac,.m4a,.aiff,.opus" multiple hidden>
+  </header>
+  <div class="layout">
+    <section class="glass playback" aria-label="Плеер">
+      <div class="cover" aria-hidden="true">
+        <img src="glass-ribbon.webp" width="900" height="720" alt="">
+        <canvas id="spectrum"></canvas>
+      </div>
+      <div class="track">
+        <span id="source">Демо-трек</span>
+        <h1 id="title">Glasswave Demo</h1>
+      </div>
+      <input id="seek" class="line seek" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
+      <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+      <div class="transport">
+        <button id="prev" class="glass-button skip" aria-label="Предыдущий трек"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button id="play" class="play" aria-label="Воспроизвести"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button id="next" class="glass-button skip" aria-label="Следующий трек"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="dock" aria-label="Настройки плеера">
+        <button id="open-eq" class="glass-button dock-button" data-panel="eq" aria-controls="eq-panel"><svg aria-hidden="true"><use href="#i-eq"/></svg><span>Эквалайзер</span></button>
+        <button id="repeat" class="glass-button dock-button" aria-label="Повтор выключен"><svg aria-hidden="true"><use href="#i-repeat"/></svg><span id="repeat-label">Повтор</span></button>
+        <button id="open-queue" class="glass-button dock-button" data-panel="queue" aria-controls="queue-panel"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Очередь</span></button>
+      </div>
+    </section>
+    <aside id="panels" class="panels" aria-label="Настройки звука и очередь">
+      <section id="eq-panel" class="glass panel" aria-labelledby="eq-title">
+        <div class="heading">
+          <h2 id="eq-title">Эквалайзер</h2>
+          <fieldset class="compare" aria-label="Сравнение звучания с выравниванием громкости">
+            <button id="compare-a" aria-pressed="false" title="Исходный звук" aria-label="A — исходный звук">A</button>
+            <button id="compare-b" aria-pressed="true" title="Звук с эквалайзером" aria-label="B — звук с эквалайзером">B</button>
+          </fieldset>
+          <button data-close class="close icon-button glass-button" aria-label="Закрыть эквалайзер"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="curve">
+          <canvas id="response" aria-label="График эквалайзера"></canvas>
+          <div class="curve-scale" aria-hidden="true"><span>+12</span><span>0</span><span>−12</span></div>
+        </div>
+        <div id="bands" class="bands"></div>
+        <div class="presets" aria-label="Пресеты">
+          <button data-preset="flat" class="glass-button" aria-pressed="true">Ровный</button>
+          <button data-preset="deep" class="glass-button" aria-pressed="false">Deep House</button>
+          <button data-preset="techno" class="glass-button" aria-pressed="false">Techno</button>
+          <button data-preset="vocal" class="glass-button" aria-pressed="false">Вокал</button>
+          <button data-preset="custom" class="glass-button" aria-pressed="false" hidden>Мой звук</button>
+          <button id="save-preset" class="glass-button icon-button" aria-label="Сохранить пресет «Мой звук»" title="Сохранить «Мой звук»"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+        </div>
+        <div class="boost">
+          <label for="gain"><svg aria-hidden="true"><use href="#i-volume"/></svg>Усиление</label>
+          <output id="gain-value" for="gain">0 дБ</output>
+          <input id="gain" class="line" type="range" min="-12" max="12" step="0.5" value="0">
+        </div>
+      </section>
+      <section id="queue-panel" class="glass panel" aria-labelledby="queue-title">
+        <div class="heading">
+          <h2 id="queue-title">Очередь <span id="count"></span></h2>
+          <button id="edit-queue" class="glass-button" aria-pressed="false" hidden>Изменить</button>
+          <button class="glass-button icon-button queue-add" type="button" data-add aria-label="Добавить треки"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button data-close class="close icon-button glass-button" aria-label="Закрыть очередь"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <ul id="queue"></ul>
+      </section>
+    </aside>
+  </div>
 </main>
+<dialog id="sheet" class="sheet"></dialog>
+<p id="status" role="status" hidden></p>
 <audio id="audio" preload="metadata" src="demo.mp3"></audio>
 </body>
 </html>
