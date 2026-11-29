@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#c9d8d1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Glasswave — плеер и эквалайзер</title>
-<link rel="icon" href="glasswave-icon.png">
-<link rel="apple-touch-icon" href="glasswave-icon.png">
-<link rel="stylesheet" href="style.css?v=mint">
-<link rel="manifest" href="manifest.webmanifest?v=mint">
-<script src="player.js?v=mint" defer></script>
+<link rel="icon" type="image/png" href="glasswave-icon.png?v=mark">
+<link rel="apple-touch-icon" href="glasswave-icon.png?v=mark">
+<link rel="stylesheet" href="style.css?v=mark">
+<link rel="manifest" href="manifest.webmanifest?v=mark">
+<script src="player.js?v=mark" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -32,7 +32,7 @@
 </svg>
 <main class="app">
   <header class="header">
-    <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span>Glasswave</div>
+    <div class="brand"><img class="brand-icon" src="glasswave-icon.png?v=mark" width="46" height="46" alt="">Glasswave</div>
     <button class="add glass-button" type="button" data-add><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить треки</span></button>
     <input id="files" type="file" accept=".mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.aifc,.ogg,.oga,.opus,.weba,.caf,.alac,.mp2,.wma,.amr,.ac3" multiple hidden>
   </header>
@@ -45,17 +45,17 @@
         </div>
       </div>
       <div class="track">
-        <h1 id="title">Glasswave Demo</h1>
-        <span id="source">Демо-трек</span>
+        <h1 id="title">Нет треков</h1>
+        <span id="source">Добавь музыку из «Файлов»</span>
       </div>
       <div class="timeline">
         <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
-        <input id="seek" class="line seek" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
+        <input id="seek" class="line seek" type="range" min="0" max="1000" value="0" aria-label="Позиция трека" disabled>
       </div>
       <div class="transport">
-        <button id="prev" class="glass-button skip" aria-label="Предыдущий трек"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-        <button id="play" class="play" aria-label="Воспроизвести"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-        <button id="next" class="glass-button skip" aria-label="Следующий трек"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="prev" class="glass-button skip" aria-label="Предыдущий трек" disabled><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button id="play" class="play" aria-label="Воспроизвести" disabled><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button id="next" class="glass-button skip" aria-label="Следующий трек" disabled><svg aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
       <div class="dock" aria-label="Настройки плеера">
         <button id="open-eq" class="glass-button dock-button" data-panel="eq" aria-controls="eq-panel"><svg aria-hidden="true"><use href="#i-eq"/></svg><span>Эквалайзер</span></button>
@@ -99,6 +99,7 @@
           <button class="glass-button icon-button queue-add" type="button" data-add aria-label="Добавить треки"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
           <button data-close class="close icon-button glass-button" aria-label="Закрыть очередь"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
+        <p id="queue-empty">Очередь пуста</p>
         <ul id="queue"></ul>
       </section>
     </aside>
@@ -106,6 +107,6 @@
 </main>
 <dialog id="sheet" class="sheet"></dialog>
 <p id="status" role="status" hidden></p>
-<audio id="audio" preload="metadata" src="demo.mp3"></audio>
+<audio id="audio" preload="metadata"></audio>
 </body>
 </html>

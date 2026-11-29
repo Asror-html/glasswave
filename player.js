@@ -9,8 +9,9 @@ const presets = {
   techno: [3, 1, -2, 0, 2, 3],
   vocal: [-2, -1, 0, 2.5, 3, 1]
 };
-const tracks = [{ id: 'demo', name: 'Glasswave Demo', url: 'demo.mp3' }];
-let selected = 'demo';
+const tracks = [];
+const transportButtons = ['prev', 'play', 'next'].map(get);
+let selected = null;
 let repeat = 0;
 let enabled = true;
 let graph;
@@ -125,7 +126,8 @@ database.then(db => {
       const rank = new Map(order.map((id, index) => [id, index]));
       tracks.sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
     }
-    renderQueue();
+    if (selected === null && tracks.length) selectTrack(tracks[0], false);
+    else renderQueue();
   };
   request.onerror = () => status('Не удалось восстановить сохранённый плейлист.');
 }).catch(() => status('В этом режиме плейлист доступен до закрытия страницы.'));
@@ -190,7 +192,9 @@ function finishDrag(event, commit) {
 }
 
 function renderQueue() {
+  for (const button of transportButtons) button.disabled = selected === null;
   get('count').textContent = String(tracks.length);
+  get('queue-empty').hidden = tracks.length > 0;
   const edit = get('edit-queue');
   if (tracks.length < 2) editing = false;
   edit.hidden = tracks.length < 2;
@@ -236,17 +240,15 @@ function renderQueue() {
       handle.onpointercancel = event => finishDrag(event, false);
       row.append(up, down, handle);
     }
-    if (track.file) {
-      const remove = queueButton('Удалить ' + track.name, 'close', () => {
-        tracks.splice(index, 1);
-        if (track.id === selected) selectTrack(tracks[Math.min(index, tracks.length - 1)], !audio.paused);
-        else renderQueue();
-        URL.revokeObjectURL(track.url);
-        saveOrder();
-        void saveQueue('delete', [track.id]);
-      });
-      row.append(remove);
-    }
+    const remove = queueButton('Удалить ' + track.name, 'close', () => {
+      tracks.splice(index, 1);
+      if (track.id === selected) selectTrack(tracks[Math.min(index, tracks.length - 1)], !audio.paused);
+      else renderQueue();
+      URL.revokeObjectURL(track.url);
+      saveOrder();
+      void saveQueue('delete', [track.id]);
+    });
+    row.append(remove);
     return row;
   });
   get('queue').replaceChildren(...rows);
@@ -258,22 +260,29 @@ get('edit-queue').onclick = () => {
 };
 
 function selectTrack(track, autoplay = true) {
-  if (selected !== track.id) {
+  const id = track?.id ?? null;
+  if (selected !== id) {
     audio.pause();
-    selected = track.id;
-    audio.src = track.url;
-    get('title').textContent = track.name;
-    get('source').textContent = track.file ? 'Из «Файлов»' : 'Демо-трек';
+    selected = id;
+    if (track) {
+      audio.src = track.url;
+    } else {
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    get('title').textContent = track?.name ?? 'Нет треков';
+    get('source').textContent = track ? 'Из «Файлов»' : 'Добавь музыку из «Файлов»';
     if ('mediaSession' in navigator && 'MediaMetadata' in window) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: 'Glasswave' });
+      navigator.mediaSession.metadata = track ? new MediaMetadata({ title: track.name, artist: 'Glasswave' }) : null;
     }
     renderQueue();
     updateTime();
   }
-  if (autoplay) void playAudio();
+  if (autoplay && track) void playAudio();
 }
 
 function changeTrack(direction, wrap = true) {
+  if (selected === null) return;
   const index = tracks.findIndex(track => track.id === selected);
   const target = index + direction;
   if (!wrap && target >= tracks.length) return;
@@ -344,6 +353,7 @@ function matchLevel(timestamp) {
 }
 
 async function playAudio() {
+  if (selected === null) return;
   try {
     status('');
     if (!graph) createGraph();
@@ -482,7 +492,7 @@ fileInput.onchange = () => {
     file
   }));
   files.forEach(addTrack);
-  if (selected === 'demo' && audio.paused) selectTrack(tracks[tracks.length - files.length], false);
+  if (selected === null) selectTrack(tracks[0], false);
   else renderQueue();
   const skipped = selectedFiles.length - files.length;
   status(skipped ? `Добавлено: ${files.length}. Пропущено: ${skipped}.` : `Добавлено: ${files.length}`);
