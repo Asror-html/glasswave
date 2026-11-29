@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0c18">
+<meta name="theme-color" content="#c9d8d1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Glasswave — плеер и эквалайзер</title>
 <link rel="icon" href="glasswave-icon.png">
 <link rel="apple-touch-icon" href="glasswave-icon.png">
-<link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.webmanifest">
-<script src="player.js?v=audio-files" defer></script>
+<link rel="stylesheet" href="style.css?v=mint">
+<link rel="manifest" href="manifest.webmanifest?v=mint">
+<script src="player.js?v=mint" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -39,15 +39,19 @@
   <div class="layout">
     <section class="glass playback" aria-label="Плеер">
       <div class="cover" aria-hidden="true">
-        <img src="glass-ribbon.webp" width="900" height="720" alt="">
-        <canvas id="spectrum"></canvas>
+        <div class="cover-art">
+          <img src="glass-ribbon.webp" width="900" height="720" alt="">
+          <canvas id="spectrum"></canvas>
+        </div>
       </div>
       <div class="track">
-        <span id="source">Демо-трек</span>
         <h1 id="title">Glasswave Demo</h1>
+        <span id="source">Демо-трек</span>
       </div>
-      <input id="seek" class="line seek" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
-      <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+      <div class="timeline">
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+        <input id="seek" class="line seek" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
+      </div>
       <div class="transport">
         <button id="prev" class="glass-button skip" aria-label="Предыдущий трек"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
         <button id="play" class="play" aria-label="Воспроизвести"><svg aria-hidden="true"><use href="#i-play"/></svg></button>

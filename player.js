@@ -552,7 +552,7 @@ function drawResponse() {
   }
   const brush = responseBrush;
   brush.clearRect(0, 0, width, height);
-  brush.strokeStyle = '#dcc8ff2e';
+  brush.strokeStyle = '#48675b33';
   brush.lineWidth = 1;
   brush.beginPath();
   for (const ratio of [.05, .5, .95]) {
@@ -573,15 +573,15 @@ function drawResponse() {
     if (i === 0) brush.moveTo(x, y);
     else brush.lineTo(x, y);
   }
-  brush.strokeStyle = enabled ? '#ebc5ff' : '#a49ab6';
+  brush.strokeStyle = enabled ? '#245648' : '#596e64';
   brush.lineWidth = 2;
   brush.stroke();
   brush.lineTo(width, height);
   brush.lineTo(0, height);
   brush.closePath();
   const shade = brush.createLinearGradient(0, 0, 0, height);
-  shade.addColorStop(0, '#b96aff60');
-  shade.addColorStop(1, '#b96aff03');
+  shade.addColorStop(0, '#598e763f');
+  shade.addColorStop(1, '#598e7600');
   brush.fillStyle = shade;
   brush.fill();
 }
@@ -599,7 +599,7 @@ function drawSpectrum(timestamp) {
     matchLevel(timestamp);
     if (!reduceMotion.matches) graph.analyser.getByteFrequencyData(bins);
   }
-  brush.fillStyle = '#ead1ffb2';
+  brush.fillStyle = '#b8ead7d9';
   const bars = 54;
   for (let i = 0; i < bars; i++) {
     const bin = Math.floor(2 + 590 ** (i / (bars - 1)));
