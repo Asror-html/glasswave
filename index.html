@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100d20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Glasswave — плеер и эквалайзер</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="player.js" defer></script>
+</head>
+<body>
+<main>
+<header><a href="./" class="brand"><i aria-hidden="true">◈</i> Glasswave</a><label class="add" for="files">＋ Добавить треки</label><input id="files" type="file" accept="audio/*,.flac,.m4a,.aiff,.opus" multiple></header>
+<div class="layout">
+<section class="glass playback" aria-label="Плеер">
+<div class="cover" aria-hidden="true"><div class="orb"></div><canvas id="spectrum"></canvas></div>
+<div class="track"><h1 id="title">Glasswave Demo</h1><span id="source">Демо-трек</span></div>
+<input id="seek" class="line" type="range" min="0" max="1000" value="0" aria-label="Позиция трека">
+<div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+<div class="transport">
+<button id="prev" aria-label="Предыдущий трек">⏮</button>
+<button id="play" class="play" aria-label="Воспроизвести">▶</button>
+<button id="next" aria-label="Следующий трек">⏭</button>
+<button id="repeat" class="repeat" aria-label="Режим повтора">↻ Выкл</button>
+</div>
+</section>
+<div class="right">
+<section class="glass equalizer">
+<div class="heading"><h2>Эквалайзер</h2><button id="bypass" aria-pressed="true">EQ вкл</button></div>
+<div class="presets" aria-label="Пресеты">
+<button data-preset="flat" aria-pressed="true">Ровный</button><button data-preset="deep" aria-pressed="false">Deep House</button><button data-preset="techno" aria-pressed="false">Techno</button><button data-preset="vocal" aria-pressed="false">Вокал</button>
+</div>
+<div id="bands" class="bands"></div>
+<div class="boost"><label for="gain">Усиление</label><output id="gain-value" for="gain">0 дБ</output><input id="gain" class="line" type="range" min="-12" max="12" step="0.5" value="0"></div>
+</section>
+<section class="glass playlist">
+<div class="heading"><h2>Плейлист</h2><span id="count"></span></div>
+<ul id="queue"></ul>
+</section>
+</div>
+</div>
+<p id="status" role="status"></p>
+</main>
+<audio id="audio" preload="metadata" src="demo.mp3"></audio>
+</body>
+</html>
