@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="glasswave-icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="player.js" defer></script>
+<script src="player.js?v=audio-files" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,7 +34,7 @@
   <header class="header">
     <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span>Glasswave</div>
     <button class="add glass-button" type="button" data-add><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить треки</span></button>
-    <input id="files" type="file" accept="audio/*,.flac,.m4a,.aiff,.opus" multiple hidden>
+    <input id="files" type="file" accept=".mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.aifc,.ogg,.oga,.opus,.weba,.caf,.alac,.mp2,.wma,.amr,.ac3" multiple hidden>
   </header>
   <div class="layout">
     <section class="glass playback" aria-label="Плеер">

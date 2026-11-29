@@ -146,7 +146,11 @@ async function saveQueue(method, values) {
 }
 
 function addTrack(track) {
-  tracks.push({ ...track, url: URL.createObjectURL(track.file) });
+  const { file } = track;
+  const audioFile = /\.mp3$/i.test(file.name) && file.type !== 'audio/mpeg'
+    ? file.slice(0, file.size, 'audio/mpeg')
+    : file;
+  tracks.push({ ...track, url: URL.createObjectURL(audioFile) });
 }
 
 function saveOrder() {
@@ -455,18 +459,33 @@ get('prev').onclick = () => {
 get('next').onclick = () => changeTrack(1);
 get('play').onclick = () => { if (audio.paused) void playAudio(); else audio.pause(); };
 
-get('files').onchange = event => {
-  const files = [...event.target.files].map((file, index) => ({
+const fileInput = get('files');
+const audioExtensions = new Set(fileInput.accept.split(','));
+
+fileInput.onchange = () => {
+  const selectedFiles = Array.from(fileInput.files);
+  fileInput.value = '';
+  if (!selectedFiles.length) return;
+
+  const audioFiles = selectedFiles.filter(file => {
+    const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
+    return audioExtensions.has(extension);
+  });
+  if (!audioFiles.length) {
+    status('Выбери аудиофайл, например MP3, M4A или WAV.');
+    return;
+  }
+
+  const files = audioFiles.map((file, index) => ({
     id: Date.now() + '-' + index + '-' + Math.random().toString(36).slice(2),
     name: file.name.replace(/\.[^.]+$/, '') || file.name,
     file
   }));
-  if (!files.length) return;
   files.forEach(addTrack);
   if (selected === 'demo' && audio.paused) selectTrack(tracks[tracks.length - files.length], false);
   else renderQueue();
-  event.target.value = '';
-  status('Добавлено: ' + files.length);
+  const skipped = selectedFiles.length - files.length;
+  status(skipped ? `Добавлено: ${files.length}. Пропущено: ${skipped}.` : `Добавлено: ${files.length}`);
   saveOrder();
   void saveQueue('put', files);
 };
